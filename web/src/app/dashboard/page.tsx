@@ -46,7 +46,7 @@ export default function DashboardPage() {
     {
       title: "Boutiques",
       description: "Créez et personnalisez vos boutiques en ligne.",
-      status: "Prêt à configurer",
+      status: "Ouvrir →",
       href: "/dashboard/stores",
       active: true,
     },
@@ -120,9 +120,14 @@ export default function DashboardPage() {
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {modules.map((mod) => (
-            <div
+            <Link
+              href={mod.href}
               key={mod.title}
-              className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 flex flex-col justify-between"
+              className={`bg-neutral-900 border rounded-xl p-6 flex flex-col justify-between transition ${
+                mod.active
+                  ? "border-emerald-500/40 hover:border-emerald-500 cursor-pointer"
+                  : "border-neutral-800 cursor-default"
+              }`}
             >
               <div>
                 <h2 className="font-bold text-lg text-white">{mod.title}</h2>
@@ -130,7 +135,7 @@ export default function DashboardPage() {
                   {mod.description}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4">
                 <span
                   className={`inline-block text-xs font-medium px-3 py-1 rounded-full border ${
                     mod.active
@@ -141,7 +146,7 @@ export default function DashboardPage() {
                   {mod.status}
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </section>
       </div>
