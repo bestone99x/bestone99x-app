@@ -1,36 +1,89 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { createBrowserClient } from "@supabase/ssr";
+import type { User } from "@supabase/supabase-js";
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const supabase = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/auth");
+      } else {
+        setUser(user);
+        setLoading(false);
+      }
+    };
+    checkUser();
+  }, [router, supabase]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.push("/auth");
+  };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-neutral-950 text-white flex items-center justify-center">
+        <p className="text-emerald-400 animate-pulse">Chargement de votre espace...</p>
+      </main>
+    );
+  }
+
   const modules = [
     {
       title: "Boutiques",
       description: "Créez et personnalisez vos boutiques en ligne.",
-      status: "À venir",
+      status: "Prêt à configurer",
+      href: "/dashboard/stores",
+      active: true,
     },
     {
       title: "Produits & Stocks",
       description: "Gérez vos articles physiques et fichiers numériques.",
       status: "À venir",
+      href: "#",
+      active: false,
     },
     {
       title: "Commandes",
       description: "Suivez vos ventes, livraisons et remboursements.",
       status: "À venir",
+      href: "#",
+      active: false,
     },
     {
       title: "Paiements & Revenus",
       description: "Consultez vos soldes, retraits et commissions (3 %).",
       status: "À venir",
+      href: "#",
+      active: false,
     },
     {
       title: "Réseaux Sociaux",
       description: "Connectez vos comptes et programmez vos publications.",
       status: "À venir",
+      href: "#",
+      active: false,
     },
     {
       title: "Abonnements",
       description: "Gérez votre formule gratuite ou vos offres premium.",
       status: "À venir",
+      href: "#",
+      active: false,
     },
   ];
 
@@ -43,15 +96,26 @@ export default function DashboardPage() {
               BESTONE99X — Tableau de bord
             </h1>
             <p className="text-sm text-neutral-400 mt-1">
-              Bienvenue dans votre espace professionnel de gestion commerciale.
+              Connecté en tant que{" "}
+              <span className="text-white font-medium">
+                {user?.user_metadata?.full_name || user?.email}
+              </span>
             </p>
           </div>
-          <Link
-            href="/"
-            className="text-sm px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 transition self-start"
-          >
-            Retour à l&apos;accueil
-          </Link>
+          <div className="flex items-center gap-3 self-start">
+            <Link
+              href="/"
+              className="text-sm px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 transition"
+            >
+              Accueil
+            </Link>
+            <button
+              onClick={handleLogout}
+              className="text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition"
+            >
+              Déconnexion
+            </button>
+          </div>
         </header>
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -66,8 +130,14 @@ export default function DashboardPage() {
                   {mod.description}
                 </p>
               </div>
-              <div className="mt-4">
-                <span className="inline-block text-xs font-medium px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <div className="mt-4 flex items-center justify-between">
+                <span
+                  className={`inline-block text-xs font-medium px-3 py-1 rounded-full border ${
+                    mod.active
+                      ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+                      : "bg-emerald-500/10 text-emerald-400/70 border-emerald-500/20"
+                  }`}
+                >
                   {mod.status}
                 </span>
               </div>
