@@ -195,7 +195,7 @@ export default function StoresPage() {
                     </p>
                   </div>
                   <Link
-                    href={`/dashboard/stores/${store.id}`}
+                    href={`/shop/${store.id}`} target="_blank" className="text-xs font-semibold px-3 py-2 rounded-lg bg-neutral-950 text-white border border-neutral-700 hover:border-emerald-500 transition">Vitrine client ↗</Link><Link href={`/dashboard/stores/${store.id}`}
                     className="text-xs font-semibold px-4 py-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition self-start sm:self-center whitespace-nowrap"
                   >
                     Gérer les produits →

@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { createBrowserClient } from "@supabase/ssr";
 
-export default function StoreProductsPage() {
-  const { id: storeId } = useParams() as { id: string };
+function StoreProductsContent() {
+  const params = useParams();
+  const storeId = params?.id as string;
   const router = useRouter();
   const [storeName, setStoreName] = useState("");
   const [products, setProducts] = useState<any[]>([]);
@@ -15,6 +16,7 @@ export default function StoreProductsPage() {
   const [stock, setStock] = useState("10");
   const [digitalUrl, setDigitalUrl] = useState("");
   const [description, setDescription] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -40,6 +42,28 @@ export default function StoreProductsPage() {
     setMessage("");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+
+    let publicImageUrl = null;
+
+    if (imageFile) {
+      const fileExt = imageFile.name.split(".").pop();
+      const fileName = `${user.id}-${Date.now()}.${fileExt}`;
+      const { error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(fileName, imageFile);
+
+      if (uploadError) {
+        setMessage("Erreur photo : " + uploadError.message);
+        setSaving(false);
+        return;
+      }
+
+      const { data: urlData } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(fileName);
+      publicImageUrl = urlData.publicUrl;
+    }
+
     const { error } = await supabase.from("products").insert({
       store_id: storeId,
       owner_id: user.id,
@@ -49,12 +73,14 @@ export default function StoreProductsPage() {
       product_type: productType,
       stock: productType === "physical" ? Number(stock) : null,
       digital_url: productType === "digital" ? digitalUrl : null,
+      image_url: publicImageUrl,
     });
+
     if (error) {
       setMessage("Erreur : " + error.message);
     } else {
       setMessage("Produit ajouté avec succès !");
-      setName(""); setPrice(""); setDescription(""); setDigitalUrl("");
+      setName(""); setPrice(""); setDescription(""); setDigitalUrl(""); setImageFile(null);
       loadData();
     }
     setSaving(false);
@@ -82,6 +108,17 @@ export default function StoreProductsPage() {
             </select>
             <input type="text" required placeholder="Nom du produit *" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
             <input type="number" required min="0" placeholder="Prix (FCFA) *" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
+            
+            <div>
+              <label className="block text-xs text-neutral-400 mb-1">Photo du produit</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                className="w-full text-xs text-neutral-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white hover:file:bg-emerald-500"
+              />
+            </div>
+
             {productType === "physical" ? (
               <input type="number" min="0" placeholder="Stock" value={stock} onChange={(e) => setStock(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
             ) : (
@@ -102,13 +139,18 @@ export default function StoreProductsPage() {
               </p>
             ) : (
               products.map((item) => (
-                <div key={item.id} className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 flex justify-between items-center gap-4">
-                  <div>
-                    <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
-                      {item.product_type === "physical" ? `Physique (Stock: ${item.stock})` : "Numérique"}
-                    </span>
-                    <h3 className="font-bold mt-1">{item.name}</h3>
-                    {item.description && <p className="text-xs text-neutral-400 mt-1">{item.description}</p>}
+                <div key={item.id} className="bg-neutral-900 border border-neutral-800 rounded-xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <div className="flex items-center gap-4">
+                    {item.image_url && (
+                      <img src={item.image_url} alt={item.name} className="w-16 h-16 object-cover rounded-lg border border-neutral-800" />
+                    )}
+                    <div>
+                      <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
+                        {item.product_type === "physical" ? `Physique (Stock: ${item.stock})` : "Numérique"}
+                      </span>
+                      <h3 className="font-bold mt-1">{item.name}</h3>
+                      {item.description && <p className="text-xs text-neutral-400 mt-1">{item.description}</p>}
+                    </div>
                   </div>
                   <div className="text-emerald-400 font-bold whitespace-nowrap">{Number(item.price).toLocaleString("fr-FR")} FCFA</div>
                 </div>
@@ -118,5 +160,13 @@ export default function StoreProductsPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function StoreProductsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-neutral-950 text-emerald-400 flex items-center justify-center">Chargement de la boutique...</div>}>
+      <StoreProductsContent />
+    </Suspense>
   );
 }

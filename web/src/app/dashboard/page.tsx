@@ -53,37 +53,37 @@ export default function DashboardPage() {
     {
       title: "Produits & Stocks",
       description: "Gérez vos articles physiques et fichiers numériques.",
-      status: "À venir",
-      href: "#",
-      active: false,
+      status: "Ouvrir →",
+      href: "/dashboard/stores",
+      active: true,
     },
     {
       title: "Commandes",
       description: "Suivez vos ventes, livraisons et remboursements.",
-      status: "À venir",
-      href: "#",
-      active: false,
+      status: "Ouvrir →",
+      href: "/dashboard/orders",
+      active: true,
     },
     {
       title: "Paiements & Revenus",
       description: "Consultez vos soldes, retraits et commissions (3 %).",
-      status: "À venir",
-      href: "#",
-      active: false,
+      status: "Ouvrir →",
+      href: "/dashboard/finances",
+      active: true,
     },
     {
       title: "Réseaux Sociaux",
       description: "Connectez vos comptes et programmez vos publications.",
-      status: "À venir",
-      href: "#",
-      active: false,
+      status: "Ouvrir →",
+      href: "/dashboard/socials",
+      active: true,
     },
     {
       title: "Abonnements",
       description: "Gérez votre formule gratuite ou vos offres premium.",
-      status: "À venir",
-      href: "#",
-      active: false,
+      status: "Ouvrir →",
+      href: "/dashboard/subscriptions",
+      active: true,
     },
   ];
 
@@ -107,8 +107,7 @@ export default function DashboardPage() {
               href="/"
               className="text-sm px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 transition"
             >
-              Accueil
-            </Link>
+              Accueil</Link><Link href="/dashboard/admin" className="text-sm px-4 py-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition">Admin</Link>
             <button
               onClick={handleLogout}
               className="text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition"
