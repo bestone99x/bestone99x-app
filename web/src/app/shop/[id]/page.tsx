@@ -13,6 +13,7 @@ function PublicShopContent() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("Espèces à la livraison");
   const [quantity, setQuantity] = useState(1);
   const [ordering, setOrdering] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
@@ -48,6 +49,7 @@ function PublicShopContent() {
       customer_name: customerName,
       customer_phone: customerPhone,
       customer_address: customerAddress,
+      payment_method: paymentMethod,
       quantity,
       total_price: total,
       commission_amount: commission,
@@ -56,7 +58,7 @@ function PublicShopContent() {
     if (error) {
       alert("Erreur lors de la commande : " + error.message);
     } else {
-      setSuccessMsg(`Commande confirmée pour ${selectedProduct.name} ! Le vendeur vous contactera au ${customerPhone}.`);
+      setSuccessMsg(`Commande confirmée (${paymentMethod}) pour ${selectedProduct.name} ! Le vendeur vous contactera au ${customerPhone}.`);
       setSelectedProduct(null);
       setCustomerName("");
       setCustomerPhone("");
@@ -109,7 +111,12 @@ function PublicShopContent() {
             <form onSubmit={handleOrder} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <input type="text" required placeholder="Votre nom complet *" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
               <input type="tel" required placeholder="Numéro de téléphone / WhatsApp *" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} className="px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
-              <input type="text" placeholder="Ville / Quartier de livraison" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
+              <input type="text" placeholder="Commune / Quartier de livraison (ex: Abobo, Cocody...)" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} className="px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
+              <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm text-white">
+                <option value="Espèces à la livraison">Espèces à la livraison (Cash)</option>
+                <option value="Wave / Orange Money / MTN MoMo">Mobile Money (Wave / Orange / MTN)</option>
+                <option value="Carte Bancaire">Carte Bancaire</option>
+              </select>
               <div className="flex items-center gap-3">
                 <label className="text-xs text-neutral-400">Quantité :</label>
                 <input type="number" min="1" max={selectedProduct.stock || 99} value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} className="w-24 px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />

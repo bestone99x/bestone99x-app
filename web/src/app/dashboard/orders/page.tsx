@@ -81,6 +81,7 @@ export default function OrdersPage() {
                     <p className="text-xs text-neutral-300">
                       Client : <span className="font-semibold">{order.customer_name}</span> • Tél : <span className="text-emerald-400">{order.customer_phone}</span>
                     </p>
+                    <p className="text-xs text-amber-400">Paiement : {order.payment_method || "Espèces à la livraison"}</p>
                     {order.customer_address && (
                       <p className="text-xs text-neutral-400">Livraison : {order.customer_address}</p>
                     )}
