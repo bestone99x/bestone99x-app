@@ -35,6 +35,15 @@ export default function OrdersPage() {
     loadOrders();
   };
 
+  const getWhatsAppLink = (order: any) => {
+    const cleanPhone = String(order.customer_phone || "").replace(/[^0-9]/g, "");
+    const phoneWithPrefix = cleanPhone.length === 10 ? `225${cleanPhone}` : cleanPhone;
+    const text = encodeURIComponent(
+      `Bonjour ${order.customer_name}, merci pour votre commande de "${order.products?.name || "votre article"}" (${Number(order.total_price).toLocaleString("fr-FR")} FCFA - ${order.payment_method || "Espèces"}) sur notre boutique ${order.stores?.name || "BESTONE99X"}. Nous confirmons la prise en charge !`
+    );
+    return `https://wa.me{phoneWithPrefix}?text=${text}`;
+  };
+
   return (
     <main className="min-h-screen bg-neutral-950 text-white p-6 md:p-10">
       <div className="max-w-5xl mx-auto">
@@ -44,7 +53,7 @@ export default function OrdersPage() {
               BESTONE99X — Mes Commandes
             </h1>
             <p className="text-sm text-neutral-400 mt-1">
-              Suivez les achats de vos clients, vos revenus nets et les commissions (3 %).
+              Suivez les achats de vos clients, vos revenus nets et contactez-les sur WhatsApp.
             </p>
           </div>
           <Link href="/dashboard" className="text-sm px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 self-start">
@@ -66,10 +75,13 @@ export default function OrdersPage() {
               const netSeller = Number(order.total_price) - Number(order.commission_amount);
               return (
                 <div key={order.id} className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 flex flex-col md:flex-row justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         {order.status}
+                      </span>
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        {order.payment_method || "Espèces à la livraison"}
                       </span>
                       <span className="text-xs text-neutral-500">
                         Boutique : {order.stores?.name || "Boutique"}
@@ -81,10 +93,19 @@ export default function OrdersPage() {
                     <p className="text-xs text-neutral-300">
                       Client : <span className="font-semibold">{order.customer_name}</span> • Tél : <span className="text-emerald-400">{order.customer_phone}</span>
                     </p>
-                    <p className="text-xs text-amber-400">Paiement : {order.payment_method || "Espèces à la livraison"}</p>
                     {order.customer_address && (
                       <p className="text-xs text-neutral-400">Livraison : {order.customer_address}</p>
                     )}
+                    <div className="pt-2">
+                      <a
+                        href={getWhatsAppLink(order)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition"
+                      >
+                        Contacter sur WhatsApp ↗
+                      </a>
+                    </div>
                   </div>
 
                   <div className="flex flex-col sm:items-end justify-between gap-3">
