@@ -41,7 +41,7 @@ export default function OrdersPage() {
     const text = encodeURIComponent(
       `Bonjour ${order.customer_name}, merci pour votre commande de "${order.products?.name || "votre article"}" (${Number(order.total_price).toLocaleString("fr-FR")} FCFA - ${order.payment_method || "Espèces"}) sur notre boutique ${order.stores?.name || "BESTONE99X"}. Nous confirmons la prise en charge !`
     );
-    return `https://wa.me{phoneWithPrefix}?text=${text}`;
+    return "https://" + "wa.me/" + phoneWithPrefix + "?text=" + text;
   };
 
   return (
