@@ -15,6 +15,7 @@ export default function SocialsPage() {
   const [selectedPlatform, setSelectedPlatform] = useState("Facebook");
   const [handle, setHandle] = useState("");
   const [content, setContent] = useState("");
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [targetPlatforms, setTargetPlatforms] = useState<string[]>(["Facebook", "WhatsApp"]);
   const [scheduleDate, setScheduleDate] = useState("");
   const [posts, setPosts] = useState<any[]>([]);
@@ -72,23 +73,42 @@ export default function SocialsPage() {
     e.preventDefault();
     if (!content || targetPlatforms.length === 0) return;
     setSaving(true);
+    setMessage("");
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+
+    let publicMediaUrl: string | null = null;
+    if (mediaFile) {
+      const ext = mediaFile.name.split(".").pop();
+      const fileName = `post-${user.id}-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("product-images").upload(fileName, mediaFile);
+      if (upErr) {
+        setMessage("Erreur média : " + upErr.message);
+        setSaving(false);
+        return;
+      }
+      const { data: urlData } = supabase.storage.from("product-images").getPublicUrl(fileName);
+      publicMediaUrl = urlData.publicUrl;
+    }
 
     await supabase.from("social_posts").insert({
       user_id: user.id,
       content,
+      media_url: publicMediaUrl,
       platforms: targetPlatforms,
       scheduled_at: scheduleDate ? new Date(scheduleDate).toISOString() : null,
       status: scheduleDate ? "Programmée" : "Publiée",
     });
 
     setContent("");
+    setMediaFile(null);
     setScheduleDate("");
-    setMessage(scheduleDate ? "Publication programmée avec succès !" : "Contenu diffusé sur vos réseaux sélectionnés !");
+    setMessage(scheduleDate ? "Publication programmée avec succès !" : "Publication enregistrée avec succès !");
     setSaving(false);
     loadData();
   };
+
+  const isVideoUrl = (url: string) => /\.(mp4|webm|mov|ogg)(\?|$)/i.test(url);
 
   return (
     <main className="min-h-screen bg-neutral-950 text-white p-6 md:p-10">
@@ -99,7 +119,7 @@ export default function SocialsPage() {
               BESTONE99X — Réseaux Sociaux & Diffusion
             </h1>
             <p className="text-sm text-neutral-400 mt-1">
-              Connectez vos 9 réseaux et publiez en une seule fois avec assistance IA.
+              Connectez vos 9 réseaux et préparez vos posts (texte, photo, vidéo) avec assistance IA.
             </p>
           </div>
           <Link href="/dashboard" className="text-sm px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 self-start">
@@ -114,7 +134,6 @@ export default function SocialsPage() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Connexion des comptes */}
           <div className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 space-y-4 h-fit">
             <h2 className="font-bold text-lg">1. Connecter un compte</h2>
             <form onSubmit={handleConnect} className="space-y-3">
@@ -140,17 +159,21 @@ export default function SocialsPage() {
             </div>
           </div>
 
-          {/* Publication multi-plateformes */}
           <div className="lg:col-span-2 space-y-6">
             <form onSubmit={handlePublish} className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 space-y-4">
               <div className="flex justify-between items-center">
                 <h2 className="font-bold text-lg">2. Créer une publication multi-réseaux</h2>
-                <button type="button" onClick={generateAiDraft} className="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20">
-                  ✨ Texte IA
+                <button type="button" onClick={generateAiDraft} className="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  Texte IA
                 </button>
               </div>
 
               <textarea rows={4} required placeholder="Rédigez votre publication commerciale..." value={content} onChange={(e) => setContent(e.target.value)} className="w-full px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-sm" />
+
+              <div>
+                <label className="block text-xs text-neutral-400 mb-1">Photo ou vidéo (optionnel)</label>
+                <input type="file" accept="image/*,video/*" onChange={(e) => setMediaFile(e.target.files?.[0] || null)} className="w-full text-xs text-neutral-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white" />
+              </div>
 
               <div>
                 <p className="text-xs text-neutral-400 mb-2">Réseaux de diffusion :</p>
@@ -173,7 +196,7 @@ export default function SocialsPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-neutral-400 mb-1">Programmation (optionnel — laisser vide pour publier maintenant)</label>
+                <label className="block text-xs text-neutral-400 mb-1">Programmation (optionnel)</label>
                 <input type="datetime-local" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} className="px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-800 text-xs text-white" />
               </div>
 
@@ -182,10 +205,10 @@ export default function SocialsPage() {
               </button>
             </form>
 
-            {/* Historique */}
             <div className="space-y-3">
               <h2 className="font-bold text-lg">Historique des publications ({posts.length})</h2>
               {posts.length === 0 ? (
+
                 <p className="text-neutral-400 text-sm bg-neutral-900/50 border border-dashed border-neutral-800 rounded-xl p-6 text-center">
                   Aucune publication créée pour le moment.
                 </p>
@@ -198,17 +221,24 @@ export default function SocialsPage() {
                       </span>
                       <span className="text-xs text-neutral-400">{post.platforms.join(" • ")}</span>
                     </div>
+                    {post.media_url && (
+                      isVideoUrl(post.media_url) ? (
+                        <video src={post.media_url} controls className="w-full max-h-64 rounded-lg border border-neutral-800" />
+                      ) : (
+                        <img src={post.media_url} alt="Média" className="w-full max-h-64 object-cover rounded-lg border border-neutral-800" />
+                      )
+                    )}
                     <p className="text-sm text-neutral-200">{post.content}</p>
                     <div className="flex flex-wrap gap-2 pt-2">
                       <button
                         type="button"
-                        onClick={() => { navigator.clipboard.writeText(post.content); setMessage("Texte copié ! Collez-le sur Facebook, Instagram ou TikTok."); }}
+                        onClick={() => { navigator.clipboard.writeText(post.content); setMessage("Texte copié !"); }}
                         className="text-xs px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white"
                       >
                         Copier le texte
                       </button>
                       <a
-                        href={"https://" + "wa.me/?text=" + encodeURIComponent(post.content)}
+                        href={"https://" + "wa.me/?text=" + encodeURIComponent(post.media_url ? `${post.content}\n${post.media_url}` : post.content)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
