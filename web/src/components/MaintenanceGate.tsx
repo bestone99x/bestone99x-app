@@ -1,17 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { createBrowserClient } from "@supabase/ssr";
 
 const OWNER_EMAIL = "bestservice.ci225@gmail.com";
 
 export default function MaintenanceGate({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     const checkAccess = async () => {
-      if (pathname?.startsWith("/auth") || pathname?.startsWith("/dashboard/admin")) {
+      const currentPath = window.location.pathname || "";
+      if (currentPath.startsWith("/auth") || currentPath.startsWith("/dashboard/admin")) {
         setBlocked(false);
         return;
       }
@@ -27,7 +26,7 @@ export default function MaintenanceGate({ children }: { children: React.ReactNod
       setBlocked(Boolean(settings?.maintenance_mode) && !isOwner);
     };
     checkAccess();
-  }, [pathname]);
+  }, []);
 
   if (blocked) {
     return (
