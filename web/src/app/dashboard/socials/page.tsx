@@ -199,6 +199,23 @@ export default function SocialsPage() {
                       <span className="text-xs text-neutral-400">{post.platforms.join(" • ")}</span>
                     </div>
                     <p className="text-sm text-neutral-200">{post.content}</p>
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => { navigator.clipboard.writeText(post.content); setMessage("Texte copié ! Collez-le sur Facebook, Instagram ou TikTok."); }}
+                        className="text-xs px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-white"
+                      >
+                        Copier le texte
+                      </button>
+                      <a
+                        href={"https://" + "wa.me/?text=" + encodeURIComponent(post.content)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                      >
+                        Partager sur WhatsApp ↗
+                      </a>
+                    </div>
                   </div>
                 ))
               )}
