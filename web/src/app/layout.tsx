@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import MaintenanceGate from "../components/MaintenanceGate";
 
 export const metadata: Metadata = {
   title: {
@@ -17,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" translate="no">
-      <body className="bg-neutral-950 text-white antialiased">{children}</body>
+      <body className="bg-neutral-950 text-white antialiased"><MaintenanceGate>{children}</MaintenanceGate></body>
     </html>
   );
 }
