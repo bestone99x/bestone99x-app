@@ -201,8 +201,15 @@ export default function HomePage() {
                 href={`/shop/${store.id}`}
                 className="bg-neutral-900 border border-neutral-800 hover:border-emerald-500 rounded-xl p-5 transition block"
               >
-                <span className="text-xs text-emerald-400 font-medium">{store.category}</span>
-                <h3 className="font-bold text-lg mt-1">{store.name}</h3>
+                <div className="flex items-center gap-3">
+                  {store.logo_url && (
+                    <img src={store.logo_url} alt={store.name} className="w-11 h-11 rounded-full object-cover border border-neutral-700" />
+                  )}
+                  <div>
+                    <span className="text-xs text-emerald-400 font-medium">{store.category}</span>
+                    <h3 className="font-bold text-lg">{store.name}</h3>
+                  </div>
+                </div>
                 <p className="text-xs text-neutral-400 mt-1 line-clamp-2">
                   {store.description || "Visiter la boutique officielle."}
                 </p>
