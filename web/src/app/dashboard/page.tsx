@@ -107,7 +107,7 @@ export default function DashboardPage() {
               href="/"
               className="text-sm px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 transition"
             >
-              Accueil</Link><Link href="/dashboard/admin" className="text-sm px-4 py-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition">Admin</Link>
+              Accueil</Link><Link href="/dashboard/profile" className="text-sm px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 transition">Profil</Link><Link href="/dashboard/admin" className="text-sm px-4 py-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition">Admin</Link>
             <button
               onClick={handleLogout}
               className="text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500/20 transition"
