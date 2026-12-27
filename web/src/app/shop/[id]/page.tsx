@@ -79,12 +79,13 @@ function PublicShopContent() {
   return (
     <main className="min-h-screen bg-neutral-950 text-white p-6 md:p-10">
       <div className="max-w-5xl mx-auto">
+        {store.banner_url && <img src={store.banner_url} alt={store.name} className="w-full h-40 sm:h-52 object-cover rounded-xl mb-6 border border-neutral-800" />}
         <header className="border-b border-neutral-800 pb-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
               {store.category || "Boutique Officielle"}
             </span>
-            <h1 className="text-3xl font-bold mt-1">{store.name}</h1>
+            <div className="flex items-center gap-3 mt-1">{store.logo_url && <img src={store.logo_url} alt={store.name} className="w-12 h-12 rounded-full object-cover border border-neutral-700" />}<h1 className="text-3xl font-bold">{store.name}</h1></div>
             {store.description && <p className="text-sm text-neutral-400 mt-2">{store.description}</p>}
           </div>
           <Link href="/" className="text-xs px-4 py-2 rounded-lg bg-neutral-900 border border-neutral-800 hover:border-emerald-500 self-start">
